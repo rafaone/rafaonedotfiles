@@ -10,16 +10,16 @@
 
 ## Requirements — zshrc
 
-- **zsh** — shell principal
+- **zsh** — primary shell
 - **sdkman** — SDK manager (Java, Groovy, etc.)
 - **starship** — cross-shell prompt
-- **fzf** — fuzzy finder interativo
-- **xclip** — clipboard integration com fzf
-- **batcat** — melhor versão do cat (`alias cat=batcat`)
-- **tree** — preview de diretórios no fzf
-- **exa** — substituto moderno do ls
+- **fzf** — interactive fuzzy finder
+- **xclip** — clipboard integration with fzf
+- **batcat** — improved version of cat (`alias cat=batcat`)
+- **tree** — directory preview in fzf
+- **exa** — modern replacement for ls
 
-### ZSH Plugins (git clone em `~/.config/zsh/`)
+### ZSH Plugins (git clone into `~/.config/zsh/`)
 
 - [zsh-syntax-highlighting](https://github.com/zsh-users/zsh-syntax-highlighting)
 - [zsh-autosuggestions](https://github.com/zsh-users/zsh-autosuggestions)
@@ -29,76 +29,76 @@
 ## Requirements — tmux.conf
 
 - **tmux** — terminal multiplexer
-- **alacritty** — terminal usado como `default-terminal`
+- **alacritty** — terminal used as `default-terminal`
 
 ## Requirements — vimrc
 
-- **vim** ou **neovim** — editor de texto
-- **git** — usado pelos plugins fugitive e gitgutter
+- **vim** or **neovim** — text editor
+- **git** — required by fugitive and gitgutter plugins
 
 ### Vim Plugins (via vim-plug)
 
-Instalados automaticamente ao abrir o vim/neovim com este config:
+Installed automatically when opening vim/neovim with this config:
 
-| Plugin | Descrição |
+| Plugin | Description |
 |---|---|
-| `tpope/vim-fugitive` | Git integration no neovim |
-| `Yggdroot/indentLine` | Linhas de indentação visíveis |
-| `farmergreg/vim-lastplace` | Retoma onde parou na última sessão |
-| `raimondi/delimitmate` | Auto-completar delimitadores (parênteses, aspas) |
-| `tpope/vim-markdown` | Runtime files para Markdown |
-| `tpope/vim-surround` | Trocar rapidamente parênteses e aspas |
-| `scrooloose/nerdtree` | Navegador de arquivos |
-| `vim-scripts/indentpython.vim` | Indentação para Python |
-| `alvan/vim-closetag` | Fecha tags HTML automaticamente |
-| `luochen1990/rainbow` | Cores diferentes por parênteses aninhados |
-| `airblade/vim-gitgutter` | Git diffs na coluna de sinais |
-| `lilydjwg/colorizer` | Preview visual de cores hex (#rrggbb) |
-| `vim-airline/vim-airline` | Status line powerline |
-| `vim-airline/vim-airline-themes` | Temas para vim-airline |
-| `rafi/awesome-vim-colorschemes` | Trocar colorscheme on the fly |
+| `tpope/vim-fugitive` | Git integration in neovim |
+| `Yggdroot/indentLine` | Visible indentation lines |
+| `farmergreg/vim-lastplace` | Resume where you left off last session |
+| `raimondi/delimitmate` | Auto-complete delimiters (parentheses, quotes) |
+| `tpope/vim-markdown` | Runtime files for Markdown |
+| `tpope/vim-surround` | Quickly change surrounding parentheses and quotes |
+| `scrooloose/nerdtree` | File navigator |
+| `vim-scripts/indentpython.vim` | Python indentation |
+| `alvan/vim-closetag` | Auto-close HTML tags |
+| `luochen1990/rainbow` | Different colors per nested parenthesis level |
+| `airblade/vim-gitgutter` | Git diffs in the sign column |
+| `lilydjwg/colorizer` | Visual preview of hex color codes (#rrggbb) |
+| `vim-airline/vim-airline` | Powerline status line |
+| `vim-airline/vim-airline-themes` | Themes for vim-airline |
+| `rafi/awesome-vim-colorschemes` | Switch colorscheme on the fly |
 | `ryanoasis/vim-devicons` | File type icons |
-| `honza/vim-snippets` | Snippets de código |
+| `honza/vim-snippets` | Code snippets |
 
-> **Pré-requisito:** vim-plug (`plug.vim`) precisa estar instalado antes dos plugins.
+> **Prerequisite:** vim-plug (`plug.vim`) must be installed before plugins load.
 
 ## Requirements — starship.toml
 
-- **starship** — cross-shell prompt (instalado separadamente)
-- **nerd-fonts** — fonte com ícones para os símbolos do prompt (, , ⇡, etc.)
+- **starship** — cross-shell prompt (installed separately)
+- **nerd-fonts** — font with icon glyphs for prompt symbols (, , ⇡, etc.)
 
-### Módulos configurados no starship
+### Modules configured in starship
 
-| Módulo | Status | Descrição |
+| Module | Status | Description |
 |---|---|---|
-| `character` | ativo | Símbolo ▶/✗ verde/vermelho |
-| `env_var.STARSHIP_DISTRO` | ativo | Ícone do distro via variável de ambiente |
-| `username` | ativo | Mostra `$` para leiteraf, `#` para root |
-| `hostname` | ativo | Sempre visível (não só SSH) |
-| `directory` | ativo | Truncado a 1 nível, símbolo  se read-only |
-| `git_branch` | ativo | Branch com ícone  verde bold |
-| `git_status` | ativo | Status completo: staged, modified, deleted, etc. |
-| `hg_branch` | ativo | Suporte ao Mercurial () |
-| `docker_context` | desabilitado | Configurado mas disabled = true |
-| `python` | desabilitado | Configurado com python3 mas disabled = true |
+| `character` | active | Green ▶ / red ✗ symbol |
+| `env_var.STARSHIP_DISTRO` | active | Distro icon via environment variable |
+| `username` | active | Shows `$` for leiteraf, `#` for root |
+| `hostname` | active | Always visible (not just SSH) |
+| `directory` | active | Truncated to 1 level,  symbol if read-only |
+| `git_branch` | active | Branch with green bold  icon |
+| `git_status` | active | Full status: staged, modified, deleted, etc. |
+| `hg_branch` | active | Mercurial support () |
+| `docker_context` | disabled | Configured but `disabled = true` |
+| `python` | disabled | Configured with python3 but `disabled = true` |
 
 ## Requirements — alacritty.toml
 
-- **alacritty** — terminal GPU-accelerated
-- **tmux** — shell padrão do alacritty (`/usr/bin/tmux new-session -A -s default`)
-- **nerd-fonts** — tema Tokyo Night Storm requer fonte com glyphs
+- **alacritty** — GPU-accelerated terminal emulator
+- **tmux** — default shell for alacritty (`/usr/bin/tmux new-session -A -s default`)
+- **nerd-fonts** — Tokyo Night Storm theme requires font with glyphs
 
-### Configuração destacada
+### Key configuration
 
-| Seção | Detalhe |
+| Section | Detail |
 |---|---|
-| `import` | Tema `tokyo_night_storm.toml` de `~/.config/alacritty/themes/` |
-| `window.opacity` | 0.9 (transparência) |
+| `import` | Theme `tokyo_night_storm.toml` from `~/.config/alacritty/themes/` |
+| `window.opacity` | 0.9 (transparency) |
 | `font.size` | 11.0 |
-| `keyboard.bindings` | Ctrl+Shift+C/V para copiar/colar |
-| `terminal.shell` | Abre direto no tmux com sessão "default" |
+| `keyboard.bindings` | Ctrl+Shift+C/V for copy/paste |
+| `terminal.shell` | Opens directly into tmux with "default" session |
 
-> O tema `tokyo_night_storm.toml` precisa ser clonado de [alacritty-theme](https://github.com/alacritty/alacritty-theme).
+> The `tokyo_night_storm.toml` theme file needs to be cloned from [alacritty-theme](https://github.com/alacritty/alacritty-theme).
 
 ## Setup
 
