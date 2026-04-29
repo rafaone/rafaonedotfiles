@@ -47,11 +47,34 @@ install_pkg() {
 }
 
 # ----------------------------------------------------------
-#  Project configuration
+#  Configurable paths (override defaults if needed)
 # ----------------------------------------------------------
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 CONFIG_SRC="$SCRIPT_DIR/config"
 DEST_HOME="${HOME}"
+
+# Oh-My-Zsh
+OH_MY_ZSH_DIR="$DEST_HOME/.oh-my-zsh"
+
+# Zinit (zsh plugin manager)
+ZINIT_DATA_DIR="$DEST_HOME/.local/share/zinit"
+ZINIT_BIN_DIR="$ZINIT_DATA_DIR/bin"
+
+# Alacritty
+ALACRITTY_CONFIG_DIR="$DEST_HOME/.config/alacritty"
+ALACRITTY_THEMES_DIR="$ALACRITTY_CONFIG_DIR/themes"
+
+# vim-plug / neovim autoload
+VIM/autoload_DIR="$DEST_HOME/.vim/autoload"
+VIM_PLUG_PATH="$VIM/autoload_DIR/plug.vim"
+NVIM_DATA_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/nvim/site/autoload/"
+
+# Config file destinations (~/<name>)
+ZSHRC_DEST="$DEST_HOME/.zshrc"
+STARSHIP_CONFIG_DEST="$DEST_HOME/.config/starship.toml"
+ALACRITTY_TOML_DEST="$ALACRITTY_CONFIG_DIR/alacritty.toml"
+TMUX_CONF_DEST="$DEST_HOME/.tmux.conf"
+VIMRC_DEST="$DEST_HOME/.vimrc"
 
 detect_package_manager
 info "Detected package manager: $PKG_MGR"
@@ -115,7 +138,7 @@ fi
 # ============================================================
 # 4. zsh plugins (oh-my-zsh + plugin manager)
 # ============================================================
-if [ ! -d "$DEST_HOME/.oh-my-zsh" ]; then
+if [ ! -d "$OH_MY_ZSH_DIR" ]; then
     info "Installing oh-my-zsh..."
     sh -c "$(curl -fsSL https://raw.github.com/ohmyzsh/ohmyzsh/master/tools/install.sh)" "" --unattended
     ok "Oh-My-Zsh installed."
@@ -124,11 +147,11 @@ else
 fi
 
 # Zinit (plugin manager used in zshrc)
-if command -v zinit &>/dev/null || [ -d "$DEST_HOME/.local/share/zinit" ]; then
+if command -v zinit &>/dev/null || [ -d "$ZINIT_DATA_DIR" ]; then
     ok "Zinit already installed."
 else
     info "Installing zinit..."
-    mkdir -p "$DEST_HOME/.local/share/zinit/bin"
+    mkdir -p "$ZINIT_BIN_DIR"
     curl -fsSL https://raw.githubusercontent.com/zdharma-continuum/zinit/master/scripts/install.sh | zsh
     ok "Zinit installed."
 fi
@@ -136,15 +159,14 @@ fi
 # ============================================================
 # 5. Alacritty themes (tokyo_night_storm)
 # ============================================================
-ALACRITTY_THEMES="$DEST_HOME/.config/alacritty/themes"
-if [ -f "$ALACRITTY_THEMES/themes/tokyo_night_storm.toml" ]; then
+if [ -f "$ALACRITTY_THEMES_DIR/themes/tokyo_night_storm.toml" ]; then
     ok "Alacritty themes already installed."
 else
     info "Cloning alacritty-theme (tokyo_night_storm)..."
-    mkdir -p "$DEST_HOME/.config/alacritty"
+    mkdir -p "$ALACRITTY_CONFIG_DIR"
     git clone --depth 1 https://github.com/alacritty/alacritty-themes.git \
-        "$ALACRITTY_THEMES" 2>/dev/null || true
-    if [ ! -f "$ALACRITTY_THEMES/themes/tokyo_night_storm.toml" ]; then
+        "$ALACRITTY_THEMES_DIR" 2>/dev/null || true
+    if [ ! -f "$ALACRITTY_THEMES_DIR/themes/tokyo_night_storm.toml" ]; then
         warn "Theme tokyo_night_storm not found. Check the repository."
     else
         ok "Alacritty themes installed."
@@ -154,15 +176,13 @@ fi
 # ============================================================
 # 6. vim-plug (plugin manager for vim/neovim)
 # ============================================================
-VIM_PLUG="$DEST_HOME/.vim/autoload/plug.vim"
-NVIM_DATA="${XDG_DATA_HOME:-$HOME/.local/share}/nvim/site/autoload/"
-if [ -f "$VIM_PLUG" ] || [ -f "$NVIM_DATA/plug.vim" ]; then
+if [ -f "$VIM_PLUG_PATH" ] || [ -f "$NVIM_DATA_DIR/plug.vim" ]; then
     ok "vim-plug already installed."
 else
     info "Installing vim-plug..."
-    mkdir -p "$DEST_HOME/.vim/autoload" "$NVIM_DATA" 2>/dev/null || true
+    mkdir -p "$VIM/autoload_DIR" "$NVIM_DATA_DIR" 2>/dev/null || true
     curl -fsSL https://raw.githubusercontent.com/junegunn/vim-plug/master/plug.vim \
-        | tee "$VIM_PLUG" > /dev/null
+        | tee "$VIM_PLUG_PATH" > /dev/null
     ok "vim-plug installed."
 fi
 
@@ -172,31 +192,31 @@ fi
 info "Setting up config file symlinks..."
 
 declare -A CONFIG_FILES=(
-    ["zshrc"=".zshrc"]
-    ["starship.toml"=".config/starship.toml"]
-    ["alacritty.toml"=".config/alacritty/alacritty.toml"]
-    ["tmux.conf"=".tmux.conf"]
-    ["vimrc"=".vimrc"]
+    ["zshrc"="$ZSHRC_DEST"]
+    ["starship.toml"="$STARSHIP_CONFIG_DEST"]
+    ["alacritty.toml"="$ALACRITTY_TOML_DEST"]
+    ["tmux.conf"="$TMUX_CONF_DEST"]
+    ["vimrc"="$VIMRC_DEST"]
 )
 
 for src_file in "${!CONFIG_FILES[@]}"; do
-    dest_rel="${CONFIG_FILES[$src_file]}"
-    dest_abs="$DEST_HOME/$dest_rel"
+    dest="${CONFIG_FILES[$src_file]}"
+    # Se o caminho não for absoluto, prefixa com DEST_HOME
+    [[ "$dest" != /* ]] && dest="$DEST_HOME/$dest"
+
     src_path="$CONFIG_SRC/$src_file"
 
-    # Criar diretório destino se necessário
-    mkdir -p "$(dirname "$dest_abs")"
+    mkdir -p "$(dirname "$dest")"
 
-    if [ -L "$dest_abs" ]; then
-        warn "Symlink already exists: $dest_abs → $(readlink "$dest_abs")"
-    elif [ -e "$dest_abs" ]; then
-        # Backup of existing file
-        cp "$dest_abs" "${dest_abs}.backup.$(date +%Y%m%d%H%M%S)"
-        info "Backup created for previous file: ${dest_rel}"
+    if [ -L "$dest" ]; then
+        warn "Symlink already exists: $dest → $(readlink "$dest")"
+    elif [ -e "$dest" ]; then
+        cp "$dest" "${dest}.backup.$(date +%Y%m%d%H%M%S)"
+        info "Backup created for previous file: ${dest}"
     fi
 
-    ln -sf "$src_path" "$dest_abs"
-    ok "Symlink created: ~/$dest_rel → $src_path"
+    ln -sf "$src_path" "$dest"
+    ok "Symlink created: $dest → $src_path"
 done
 
 # ============================================================
@@ -220,8 +240,9 @@ info "          SETUP COMPLETED SUCCESSFULLY!"
 info "=============================================="
 echo ""
 info "Configuration files linked:"
-for dest_rel in "${CONFIG_FILES[@]}"; do
-    echo -e "  ${GREEN}✓${NC} ~/$dest_rel"
+for dest in "${CONFIG_FILES[@]}"; do
+    display_path="${dest/#$DEST_HOME/\~}"
+    echo -e "  ${GREEN}✓${NC} $display_path"
 done
 echo ""
 warn "Remaining manual steps (if applicable):"
