@@ -1,0 +1,23 @@
+[general]
+import = ["~/.config/alacritty/themes/themes/tokyo_night_storm.toml"]
+
+[window]
+opacity = 0.9
+padding = { x = 12, y = 12 }
+
+[font]
+size = 11.0
+
+[[keyboard.bindings]]
+key = "V"
+mods = "Control|Shift"
+action = "Paste"
+
+[[keyboard.bindings]]
+key = "C"
+mods = "Control|Shift"
+action = "Copy"
+
+[terminal.shell]
+program = "/usr/bin/tmux"
+args = ["new-session", "-A", "-s", "default"]

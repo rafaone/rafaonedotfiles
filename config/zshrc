@@ -1,0 +1,121 @@
+# ==============================================================================
+# 1. PATH AND ENVIRONMENT CONFIGURATIONS
+# ==============================================================================
+export PATH="$PATH:/sbin"
+export PATH="$PATH:/home/leiteraf/.lmstudio/bin"
+export PATH="/home/leiteraf/.opencode/bin:$PATH"
+
+# SDKMAN (Must stay at the end or as per tool instructions)
+export SDKMAN_DIR="$HOME/.sdkman"
+[[ -s "$HOME/.sdkman/bin/sdkman-init.sh" ]] && source "$HOME/.sdkman/bin/sdkman-init.sh"
+
+# ==============================================================================
+# 2. HISTORY AND SHELL BEHAVIOR
+# ==============================================================================
+export HISTFILE=~/.zhistory
+export HISTSIZE=10000
+export SAVEHIST=10000
+
+setopt autocd                # Change directory by just typing the name
+setopt INTERACTIVE_COMMENTS  # Allow comments starting with # in the prompt
+setopt APPEND_HISTORY        # Append to history file instead of overwriting
+setopt INC_APPEND_HISTORY    # Save commands to history immediately after execution
+setopt HIST_IGNORE_SPACE     # Do not record commands starting with a space
+setopt HIST_IGNORE_DUPS      # Do not record consecutive duplicate commands
+setopt EXTENDED_HISTORY      # Save timestamps for each history entry
+
+stty -ixon                   # Disable Ctrl+S and Ctrl+Q flow control
+
+# Long-running command notifications
+export AUTO_NOTIFY_THRESHOLD=10
+export AUTO_NOTIFY_TITLE="Hey! %command has just finished"
+export AUTO_NOTIFY_BODY="It completed in %elapsed seconds with exit code %exit_code"
+
+# ==============================================================================
+# 3. PLUGINS (Load before bindkey configurations)
+# ==============================================================================
+source ~/.config/zsh/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
+source ~/.config/zsh/zsh-autosuggestions/zsh-autosuggestions.zsh
+source ~/.config/zsh/zsh-history-substring-search/zsh-history-substring-search.zsh
+source ~/.config/zsh/zsh-auto-notify/auto-notify.plugin.zsh
+source ~/.config/zsh/mercurial.plugin.zsh
+
+# ==============================================================================
+# 4. FZF CONFIGURATION (Visual Search)
+# ==============================================================================
+export FZF_DEFAULT_OPTS="--bind 'ctrl-y:execute(readlink -f {} | xclip -selection clipboard)' \
+                         --bind 'ctrl-alt-y:execute-silent(xclip -selection clipboard {})' \
+                         --height 80% --layout reverse --border rounded --color=dark"
+
+# Ctrl+R: Interactive history search with syntax highlighting preview
+export FZF_CTRL_R_OPTS="--preview 'echo {} | batcat -l sh --color=always' --preview-window down:3:wrap"
+# Alt+C: Directory navigation with tree preview
+export FZF_ALT_C_OPTS="--preview 'tree -C {}'"
+# Ctrl+T: File content preview using batcat or tree
+export FZF_CTRL_T_OPTS="--preview '[ -d {} ] && tree -C {} || batcat --color=always --style=numbers {}'"
+
+# ==============================================================================
+# 5. COMPLETION SYSTEM (Menu Selection)
+# ==============================================================================
+autoload -U compinit
+zstyle ':completion:*' menu select
+zmodload zsh/complist
+compinit
+_comp_options+=(globdots)
+
+# ==============================================================================
+# 6. KEYBOARD BINDINGS (BINDKEYS)
+# ==============================================================================
+# Set shell to Emacs mode (standard and intuitive for most users)
+bindkey -e 
+export KEYTIMEOUT=1
+
+# History Substring Search (Type part of a command and press Up/Down)
+bindkey '^[[A' history-substring-search-up      # Up Arrow
+bindkey '^[[B' history-substring-search-down    # Down Arrow
+bindkey '^[[1;2A' history-substring-search-up   # Shift + Up Arrow
+bindkey '^[[1;2B' history-substring-search-down # Shift + Down Arrow
+
+# FZF History Search Widget
+bindkey '^R' fzf-history-widget
+
+# Basic Navigation
+bindkey "^A" beginning-of-line                  # Ctrl + A
+bindkey "^E" end-of-line                        # Ctrl + E
+bindkey "^[[H" beginning-of-line                # Home Key
+bindkey "^[[F" end-of-line                      # End Key
+bindkey "^[[1;5C" forward-word                  # Ctrl + Right Arrow
+bindkey "^[[1;5D" backward-word                 # Ctrl + Left Arrow
+bindkey "^[[3~" delete-char                     # Delete Key
+
+# Edit the current command line in Vim (useful for complex commands)
+autoload edit-command-line; zle -N edit-command-line
+bindkey '^X^E' edit-command-line
+
+# ==============================================================================
+# 7. ALIASES AND FUNCTIONS
+# ==============================================================================
+alias p="ping google.com"
+alias findmnt2="findmnt -o SOURCE,TARGET,FSTYPE,SIZE,USE%,AVAIL --real -t nosquashfs,nofuse.portal;"
+alias ls="exa --icons --group-directories-first --colour=never"
+alias cat="batcat"
+alias bat="batcat"
+alias fzf="fzf --preview 'batcat --style=numbers --color=always {}'"
+
+# Force kill a process by name
+pk() {
+  pgrep -i "$1" | sudo xargs kill -9
+}
+
+# ==============================================================================
+# 8. PROMPT CONFIGURATION (Starship or custom PS1)
+# ==============================================================================
+# If Starship is installed, it takes over the prompt
+if [[ -f ~/.config/zsh/starship.zsh ]]; then
+    source ~/.config/zsh/starship.zsh
+    eval "$(starship init zsh)"
+else
+    # Fallback prompt if starship is missing
+    autoload -U colors && colors
+    PS1="%{$fg[green]%}[%{$reset_color%} %{$fg[blue]%}%1~%{$reset_color%} %{$fg[green]%}]%{$reset_color%}$%b "
+fi
