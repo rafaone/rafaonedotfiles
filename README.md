@@ -99,6 +99,20 @@ Installed automatically when opening vim/neovim with this config:
 | `terminal.shell` | Opens directly into tmux with "default" session |
 
 > The `tokyo_night_storm.toml` theme file needs to be cloned from [alacritty-theme](https://github.com/alacritty/alacritty-theme).
+## Backup & Restore Scripts
+
+- **backup.sh** — Creates a compressed archive of all dotfiles and configuration files in the `config/` directory. Useful for saving your current setup before making changes or migrating to another machine. Run with:
+  
+  ```bash
+  ./backup.sh
+  ```
+
+- **restore.sh** — Restores the development environment by installing necessary dependencies and applying custom configurations from `my_configs.tar.gz`. Sets ZSH as the default shell. Run with:
+
+  ```bash
+  chmod +x restore.sh
+  ./restore.sh
+  ```
 
 ## Setup
 
